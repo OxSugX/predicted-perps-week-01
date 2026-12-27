@@ -16,8 +16,11 @@ def http(method,url,key=None,body=None):
         sys.path.insert(0,"/opt/muse/skills/custom-connector-setup/bin")
         from dynamic_credentials import add_surrogate_to_request
         add_surrogate_to_request(req,"custom.predicted-gg",allowed_hosts=["predicted.gg"])
-    with urllib.request.urlopen(req,timeout=30) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req,timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"HTTP {e.code}: {e.read().decode()[:800]}")
 def candles():
     end=datetime.now(timezone.utc); start=end-timedelta(hours=200); data={}
     for s in SYMS:
@@ -46,6 +49,7 @@ def main():
     for i,s in enumerate(SYMS):
         sym=f"{s}-PERP.HYPERLIQUID"; diff=w[i]*equity-cur.get(sym,0.0)
         if abs(diff)<250: continue  # dust band limits turnover/fees
+        diff=max(-24000.0,min(24000.0,diff))  # venue order cap: 25% of equity
         state['n']+=1
         body={"client_order_id":f"mf1.{commit8}.{state['n']}","symbol":sym,
               "asset_class":"crypto","side":"buy" if diff>0 else "sell",
