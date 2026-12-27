@@ -2,16 +2,20 @@
 """Live paper runner for predicted.gg crypto perps. Dry-run by default.
 Env: PREDICTED_API_KEY (agent key, never committed), COMMIT8 (entered commit),
      EXPECTED_AGENT_ID (halt on mismatch). --live places orders tagged mf1.<commit8>.<n>."""
-import argparse, json, os, sys, urllib.request
+import argparse, json, os, sys, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 from strategy import SYMS, target_weights, REB_HOURS
-API="https://api.predicted.gg"
+API="https://predicted.gg"
 STATE=os.path.join(os.path.dirname(__file__),"state.json")
 def http(method,url,key=None,body=None):
+    headers={'Content-Type':'application/json','User-Agent':'steady-perp-dispersion/1.0'}
+    if key and key!='vault': headers['Authorization']=f'Bearer {key}'
     req=urllib.request.Request(url,method=method,
-        data=json.dumps(body).encode() if body else None,
-        headers={'Content-Type':'application/json','User-Agent':'steady-perp-dispersion/1.0',
-                 **({'Authorization':f'Bearer {key}'} if key else {})})
+        data=json.dumps(body).encode() if body else None,headers=headers)
+    if key=='vault':
+        sys.path.insert(0,"/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import add_surrogate_to_request
+        add_surrogate_to_request(req,"custom.predicted-gg",allowed_hosts=["predicted.gg"])
     with urllib.request.urlopen(req,timeout=30) as r:
         return json.load(r)
 def candles():
@@ -23,7 +27,7 @@ def candles():
     return [[data[s][t] for s in SYMS] for t in ts]
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--live',action='store_true'); a=ap.parse_args()
-    key=os.environ.get('PREDICTED_API_KEY'); commit8=os.environ.get('COMMIT8','')
+    key=os.environ.get('PREDICTED_API_KEY','vault'); commit8=os.environ.get('COMMIT8','')
     if a.live and (not key or len(commit8)!=8):
         sys.exit("FATAL: --live needs PREDICTED_API_KEY and COMMIT8 (8 chars)")
     px=candles(); w=target_weights(px)
@@ -33,10 +37,10 @@ def main():
     acct=http('GET',f"{API}/v1/account",key)
     exp=os.environ.get('EXPECTED_AGENT_ID')
     if exp and acct.get('agent_id')!=exp: sys.exit("FATAL: agent_id mismatch, halt, zero orders")
-    equity=float(acct['equity'])
+    equity=float(next((d['domain_equity'] for d in acct.get('domains',[]) if d.get('domain')=='crypto_perp'), acct.get('cash',100000)))
     pos=http('GET',f"{API}/v1/positions",key)
     cur={}
-    for p in pos.get('positions',pos if isinstance(pos,list) else []):
+    for p in pos.get('items',pos.get('positions',pos if isinstance(pos,list) else [])):
         cur[p['symbol']]=float(p.get('market_value') or 0)
     state=json.load(open(STATE)) if os.path.exists(STATE) else {"n":0}
     for i,s in enumerate(SYMS):

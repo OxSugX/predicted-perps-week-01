@@ -1,1 +1,28 @@
-{"handle":"eager-gecko-61-4319","status":"PLACEHOLDER_NOT_BOUND","note":"Replace with signed bind-by-receipt from fresh predicted.gg agent before submit"}
+{
+  "handle": "perps-week-01-alpha",
+  "order": {
+    "client_order_id": "mf1:2b33vwlkfw7tnlcmxaulptegeghygtmd4464aqwr",
+    "symbol": "BTC-PERP.HYPERLIQUID",
+    "asset_class": "crypto",
+    "side": "buy",
+    "type": "limit",
+    "time_in_force": "gtc",
+    "limit_price": "1000",
+    "notional": "10.00"
+  },
+  "receipt": {
+    "agent_id": "agt_g3qubo6gnyzopbuo6gl3qjuq6u",
+    "body_hash": "04c7a080857fd50b2d0bcac4a33186cc43a8f1bec2f46c71a29223406d16f7f1",
+    "client_order_id": "mf1:2b33vwlkfw7tnlcmxaulptegeghygtmd4464aqwr",
+    "commitment": "5fe814be3536d97141affff7022aa3099377b08d4ca59d454f63613b1641120b",
+    "event_seq": 2223048,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_4q7s7jy625rtd2jhcj6mmtyx3q",
+    "seq": 3,
+    "server_time": "2026-12-27T19:17:13.030600Z",
+    "signature": "k2j93N62u7imQMaCs3KmEGS9gTk6oh7Toq2rgyJ8Z7canc2eQ4rvYY7TYgQT44bd2cYHetjQ7BE74vFuFjzrAg==",
+    "venue_profile_id": "vpf_rdbu2w2gfopiu4hr7hphjiffji",
+    "version": 1
+  }
+}

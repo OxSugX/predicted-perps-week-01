@@ -7,24 +7,33 @@ mf1:<40-char base32 sha256("makefun predicted bind v1\\n<slug>\\n<accountId>\\n<
 and writes PREDICTED.json {handle, order, receipt} at repo root.
 Idempotent: same nonce+body replays the same receipt.
 """
-import base64, hashlib, json, os, sys, urllib.request
-API = "https://api.predicted.gg"
+import base64, hashlib, json, os, sys, urllib.request, urllib.error
+API = "https://predicted.gg"
 SLUG = "predicted-perps-week-01"
 AGENT_ID = "agt_g3qubo6gnyzopbuo6gl3qjuq6u"
 HANDLE = "perps-week-01-alpha"
 
 def http(method, url, key, body=None):
+    headers = {"Content-Type": "application/json", "User-Agent": "steady-perp-dispersion/1.0"}
+    if key and key != "vault":
+        headers["Authorization"] = f"Bearer {key}"
     req = urllib.request.Request(url, method=method,
-        data=json.dumps(body).encode() if body else None,
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
-                 "User-Agent": "steady-perp-dispersion/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+        data=json.dumps(body).encode() if body else None, headers=headers)
+    if not key or key == "vault":
+        # Muse Secure Vault surrogate; real key swapped only for predicted.gg.
+        sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import add_surrogate_to_request
+        add_surrogate_to_request(req, "custom.predicted-gg", allowed_hosts=["predicted.gg"])
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"HTTP {e.code}: {e.read().decode()[:800]}")
 
 def main():
-    key = os.environ.get("PREDICTED_API_KEY")
+    key = os.environ.get("PREDICTED_API_KEY", "vault")
     acct_id = os.environ.get("MAKEFUN_ACCOUNT_ID","01a22152-2a11-76ee-b63b-b3c7d3a68439")
-    if not key or not acct_id:
+    if not acct_id:
         sys.exit("FATAL: need PREDICTED_API_KEY + MAKEFUN_ACCOUNT_ID env")
     acct = http("GET", f"{API}/v1/account", key)
     if acct.get("agent_id") != AGENT_ID:
