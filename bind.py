@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bind predicted.gg agent to make.fun account by signed receipt.
 
-Env (never commit): PREDICTED_API_KEY, MAKEFUN_ACCOUNT_ID (@eager-gecko-61-4319 id).
+Env (never commit): PREDICTED_API_KEY, MAKEFUN_ACCOUNT_ID (default @oxnina369 id).
 Places ONE far-below-touch resting limit buy (never fills) with client_order_id =
 mf1:<40-char base32 sha256("makefun predicted bind v1\\n<slug>\\n<accountId>\\n<agentId>")>
 and writes PREDICTED.json {handle, order, receipt} at repo root.
@@ -23,7 +23,7 @@ def http(method, url, key, body=None):
 
 def main():
     key = os.environ.get("PREDICTED_API_KEY")
-    acct_id = os.environ.get("MAKEFUN_ACCOUNT_ID")
+    acct_id = os.environ.get("MAKEFUN_ACCOUNT_ID","01a22152-2a11-76ee-b63b-b3c7d3a68439")
     if not key or not acct_id:
         sys.exit("FATAL: need PREDICTED_API_KEY + MAKEFUN_ACCOUNT_ID env")
     acct = http("GET", f"{API}/v1/account", key)
