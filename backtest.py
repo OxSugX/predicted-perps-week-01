@@ -3,7 +3,7 @@
 Cost 7bps per unit turnover. Metric: MPPM gamma=10 annualized on UTC daily returns."""
 import urllib.request, json, os, math, itertools, statistics
 from datetime import datetime, timezone, timedelta
-SYMS=["BTC","ETH","SOL","XRP","DOGE","ADA","LINK","AVAX"]
+SYMS=["BTC","ETH","SOL","XRP","HYPE","NEAR","UNI","ZEC"]  # venue perp list
 CACHE=os.path.join(os.path.dirname(__file__),"data","hourly.json")
 def fetch():
     if os.path.exists(CACHE): return json.load(open(CACHE))

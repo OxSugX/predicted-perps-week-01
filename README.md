@@ -3,7 +3,7 @@
 Paper-only crypto perpetuals bot for predicted.gg (make.fun bounty
 `predicted-perps-week-01`, $100/25 places, MPPM gamma=10 on UTC daily splits).
 
-Strategy: cross-sectional 12h momentum across BTC/ETH/SOL/XRP/DOGE/ADA/LINK/AVAX,
+Strategy: cross-sectional 12h momentum across BTC/ETH/SOL/XRP/HYPE/NEAR/UNI/ZEC (the venue perp list),
 long top-2 / short bottom-2 only when trend sign agrees, volatility-targeted to
 ~1.2% daily equity vol (tournament sizing: cutoff is high, steady-small cannot reach it), gross cap 150%, per-asset cap 60%, rebalance 12h,
 $250 dust band. Gamma=10 penalises variance and negative days heavily, so the

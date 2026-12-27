@@ -2,7 +2,7 @@
 MPPM(gamma=10) penalises variance ~5x and negative days heavily, so sizing targets
 ~0.5% daily equity vol, diversified long/short, gross cap 150%, per-asset cap 60%."""
 import math, statistics
-SYMS=["BTC","ETH","SOL","XRP","DOGE","ADA","LINK","AVAX"]
+SYMS=["BTC","ETH","SOL","XRP","HYPE","NEAR","UNI","ZEC"]  # venue perp list
 LOOK=12; REB_HOURS=12; VOL_TARGET=0.012; TOPK=2
 def target_weights(px):
     """px: list of hourly close rows aligned to SYMS, oldest first. Returns weights."""
